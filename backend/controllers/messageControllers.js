@@ -8,8 +8,14 @@ const sendMessage = asyncHandler(async (req, res) => {
   const { content, chatId } = req.body;
   //now here you perfrom some validations
   if (!content || !chatId) {
-    console.log("Invalid data is passed in the request");
-    return res.status(400);
+    return res.status(400).json({ message: "Invalid message data" });
+  }
+  const chat = await Chat.findOne({
+    _id: chatId,
+    users: { $elemMatch: { $eq: req.user._id } },
+  });
+  if (!chat) {
+    return res.status(403).json({ message: "You are not a member of this chat" });
   }
   var newMessage = {
     sender: req.user._id, //this is the id of the loggedin user
@@ -40,6 +46,13 @@ const allMessages=asyncHandler(async(req,res)=>{
     //here we will fetchAll the message present
     //here we will obtain the chatId from the params
     try{
+        const chat = await Chat.findOne({
+          _id: req.params.chatId,
+          users: { $elemMatch: { $eq: req.user._id } },
+        });
+        if (!chat) {
+          return res.status(403).json({ message: "You are not a member of this chat" });
+        }
         const messages=await Message.find({chat:req.params.chatId})
         .populate("sender","name pic email")
         .populate("chat")

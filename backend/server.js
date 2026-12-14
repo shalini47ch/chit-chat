@@ -1,12 +1,9 @@
 const express = require("express");
-const { chats } = require("../backend/data/data");
 const {
   notFound,
   errorHandler,
 } = require("../backend/middleware/errorMiddleware");
-const cors = require('cors')
-
-app.use(cors()) // Use this after the variable declaration
+const cors = require("cors");
 const dotenv = require("dotenv");
 const connectdb = require("./config/db");
 const app = express();
@@ -17,53 +14,41 @@ const userRoutes = require("./routes/userRoutes");
 const chatRoutes = require("./routes/chatRoutes");
 const messageRoutes = require("./routes/messageRoutes");
 connectdb();
+
+app.use(cors({
+  origin: process.env.CLIENT_URL || true,
+  credentials: true,
+}));
+app.use(express.json());
+
 app.get("/", (req, res) => {
   res.send("Api running successfully");
 });
 
-//here we will try to extract dummy data
-// app.get("/api/chat", (req, res) => {
-//   res.send(chats);
-// });
-
-// //now we will try to get the details from specific id
-
-// app.get("/api/chat/:id", (req, res) => {
-//   // console.log(req.params.id)
-//   //here we will try to get the information only for that single id
-//   //req.params wo hai jo browser mei humlog send karre hai
-//   const singleChat = chats.find((c) => c._id == req.params.id);
-//   res.send(singleChat);
-// });
-
-//we are getting the data from the frontend so use it as json
-app.use(express.json());
-
 app.use("/api/user", userRoutes);
-
 app.use("/api/chat", chatRoutes);
-
-//now similarly add a route for the message
 app.use("/api/message", messageRoutes);
-
-//here we will add two middlewares for error handling
 app.use(notFound); //first it will go to our not found and after that even if error occurs
 app.use(errorHandler); //then this error handler will be implemented
 
-const server=app.listen(PORT, console.log(`Server starting on port ${PORT}`.cyan.bold));
+let server;
+if (require.main === module) {
+  server = app.listen(PORT, () =>
+    console.log(`Server starting on port ${PORT}`.cyan.bold)
+  );
+}
 
 //adding the socket.io
 
-const io = require("socket.io")(server, {
+const io = server ? require("socket.io")(server, {
   pingTimeout: 60000,
   cors: {
-    // origin:"https://sensational-conkies-6a9e05.netlify.app/"
-    origin: "http://localhost:3000"
-    // credentials: true,
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
   },
-});
+}) : null;
 
-io.on("connection", (socket) => {
+if (io) io.on("connection", (socket) => {
   console.log("Connected to socket.io");
   socket.on("setup", (userData) => {
     socket.join(userData._id);
@@ -89,8 +74,9 @@ io.on("connection", (socket) => {
     });
   });
 
-  socket.off("setup", () => {
+  socket.on("disconnect", () => {
     console.log("USER DISCONNECTED");
-    socket.leave(userData._id);
   });
 });
+
+module.exports = app;

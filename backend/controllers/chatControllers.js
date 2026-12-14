@@ -109,6 +109,15 @@ const createGroupChat = asyncHandler(async (req, res) => {
 const renameGroup = asyncHandler(async (req, res) => {
   //we need the chatId and the chatName
   const { chatId, chatName } = req.body;
+  if (!chatName) return res.status(400).json({ message: "Chat name is required" });
+  const chat = await Chat.findById(chatId);
+  if (!chat) {
+    res.status(404);
+    throw new Error("Chat not found");
+  }
+  if (chat.groupAdmin.toString() !== req.user._id.toString()) {
+    return res.status(403).json({ message: "Only the group admin can rename this chat" });
+  }
   //now we will update the old name with the new name
   const updatedChat = await Chat.findByIdAndUpdate(
     chatId,
@@ -132,6 +141,14 @@ const renameGroup = asyncHandler(async (req, res) => {
 
 const addToGroup = asyncHandler(async (req, res) => {
   const { chatId, userId } = req.body;
+  const chat = await Chat.findById(chatId);
+  if (!chat) {
+    res.status(404);
+    throw new Error("Chat not found");
+  }
+  if (chat.groupAdmin.toString() !== req.user._id.toString()) {
+    return res.status(403).json({ message: "Only the group admin can add users" });
+  }
   const added = await Chat.findByIdAndUpdate(
     chatId,
     { $push: { users: userId } },
@@ -147,6 +164,16 @@ const addToGroup = asyncHandler(async (req, res) => {
 });
 const removeFromGroup = asyncHandler(async (req, res) => {
   const { chatId, userId } = req.body;
+  const chat = await Chat.findById(chatId);
+  if (!chat) {
+    res.status(404);
+    throw new Error("Chat not found");
+  }
+  const isAdmin = chat.groupAdmin.toString() === req.user._id.toString();
+  const isSelf = userId === req.user._id.toString();
+  if (!isAdmin && !isSelf) {
+    return res.status(403).json({ message: "Only the group admin or the member can remove users" });
+  }
   const removed = await Chat.findByIdAndUpdate(
     chatId,
     { $pull: { users: userId } },

@@ -24,14 +24,12 @@ userModel.methods.matchPassword = async function (enteredPassword) {
 };
 
 userModel.pre("save", async function (next) {
-  if (!this.isModified) {
-    //here if the password is not modified we move to the next one dont execute the code after it
-    next();
-  }
+  if (!this.isModified("password")) return next();
 
   //otherwise here we generate a new password
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
+  next();
 });
 
 const User = mongoose.model("User", userModel);
