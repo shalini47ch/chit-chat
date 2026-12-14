@@ -4,7 +4,10 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "start": "nodemon backend/server.js"
+    "start": "node backend/server.js"
+  },
+  "engines": {
+    "node": "22.x"
   },
   "author": "shalini",
   "license": "ISC",
