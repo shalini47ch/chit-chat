@@ -3,6 +3,9 @@ const asyncHandler = require("express-async-handler");
 const User = require("../models/userModel");
 const generateToken = require("../config/generateToken");
 
+const GUEST_EMAIL = "guest@example.com";
+const GUEST_PASSWORD = "123456";
+
 //using async handler so that all the errors can be accumulated at one place
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -51,7 +54,20 @@ const registerUser = asyncHandler(async (req, res) => {
 const authUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
-  const user = await User.findOne({ email });
+  let user = await User.findOne({ email });
+
+  if (!user && email === GUEST_EMAIL && password === GUEST_PASSWORD) {
+    try {
+      user = await User.create({
+        name: "Guest User",
+        email: GUEST_EMAIL,
+        password: GUEST_PASSWORD,
+      });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      user = await User.findOne({ email: GUEST_EMAIL });
+    }
+  }
 
   //now here we will check if the user already exists and if the password entered is equal to the password in our mongodb database
   if (user && (await user.matchPassword(password))) {
