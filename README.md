@@ -1,69 +1,251 @@
+# Chit Chat
 
+A REST API and real-time messaging backend for one-to-one and group chats. It is built with Node.js, Express, MongoDB/Mongoose, JSON Web Tokens, and Socket.IO.
 
-## User is created successfully
+> The frontend source is not included in this repository. Its deployed URL is referenced in the CORS configuration.
 
-<img width="892" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/534717b3-adb0-4091-960e-e55a177d5787">
+## Features
 
-<img width="801" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/9d662a29-d773-4853-8194-8d40946a08f7">
+- User registration and login
+- Password hashing with bcrypt
+- JWT-based authentication
+- Search for users by name or email
+- One-to-one chat creation and reuse
+- Group chat creation, renaming, and membership management
+- Send and retrieve chat messages
+- Latest-message tracking for chat previews
+- Real-time connection, typing, and message events with Socket.IO
+- Shared guest login for quick access
+- CORS support for local and configured Vercel frontend origins
 
-## The password is encrypted using the bcryptjs
+## Tech stack
 
-<img width="796" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/4a26ae0a-02ea-4dcb-a73f-274531856ee3">
+- **Runtime:** Node.js 22
+- **Framework:** Express
+- **Database:** MongoDB with Mongoose
+- **Authentication:** JSON Web Tokens
+- **Passwords:** bcryptjs
+- **Real-time communication:** Socket.IO
+- **Deployment:** Vercel
 
-## user is successfully regsitered from frontend 
+## Repository structure
 
-<img width="784" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/d9f5987d-ac29-4025-bd22-ea3100e54c7a">
+```text
+chit-chat/
+├── backend/
+│   ├── config/
+│   │   ├── db.js                 # MongoDB connection
+│   │   └── generateToken.js      # JWT creation
+│   ├── controllers/              # Route business logic
+│   ├── middleware/
+│   │   ├── authMiddleware.js     # Bearer token protection
+│   │   └── errorMiddleware.js    # 404 and error responses
+│   ├── models/                   # User, Chat, and Message schemas
+│   ├── routes/                   # API route definitions
+│   └── server.js                 # Express app and Socket.IO setup
+├── package.json
+├── package-lock.json
+└── vercel.json                   # Vercel serverless configuration
+```
 
-## Access chats for the loggedin user and the user with specific id 
-<img width="889" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/c1e58509-e7b1-4ca5-8ae9-1a53d13a046c">
+## Prerequisites
 
-<img width="674" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/f93f5bf5-bd3b-451d-bf65-777cec230fbd">
+- Node.js 22
+- npm
+- A MongoDB database (MongoDB Atlas or a local MongoDB instance)
 
-## Fetch chats functionality added 
-<img width="614" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/b0497697-2855-4aa4-9211-9170f6a9040f">
+## Environment variables
 
+Create a `.env` file in the repository root:
 
-## create group chat added 
+```dotenv
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+JWT_TOKEN=<a-long-random-secret>
+PORT=5000
+CLIENT_URL=http://localhost:3000
+```
 
-<img width="887" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/3ebf8d50-997e-4962-922d-08803dc278f2">
-<img width="625" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/dbcd8bd1-7bf0-4f7e-a9fb-91bd8e1a9217">
+| Variable | Required | Description |
+| --- | --- | --- |
+| `MONGO_URI` | Yes | MongoDB connection string used by Mongoose |
+| `JWT_TOKEN` | Yes | Secret used to sign and verify JWT bearer tokens |
+| `PORT` | No | HTTP port for local use; defaults to `5000` |
+| `CLIENT_URL` | No | Comma-separated allowed frontend origin(s), for example `https://app.example.com,http://localhost:3000` |
 
-## Rename group chat added
+Use a strong, unique JWT secret and never commit `.env` or database credentials to source control.
 
-<img width="896" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/ebd53787-306c-414e-97a1-c87436efc34f">
+## Local setup
 
-## Group add functionality added
+```bash
+git clone https://github.com/shalini47ch/chit-chat.git
+cd chit-chat
+npm install
+```
 
-<img width="862" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/9680fe7a-f878-4d25-a9d5-dbabb20f1bae">
+Create the `.env` file described above, then start the API:
 
-<img width="669" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/b072f190-d6bd-4fd4-af56-8148aef85adf">
+```bash
+npm start
+```
 
-## User removed from group successfully 
+The server listens on `http://localhost:5000` by default. The health/root endpoint is:
 
-<img width="886" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/24a749ac-e773-42e6-9b6e-8d71efc81551">
+```text
+GET http://localhost:5000/
+```
 
-## Message sent successfully 
+Successful startup also requires a reachable MongoDB instance.
 
-<img width="676" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/e45d85e8-90e8-428f-8b6d-7716994b60c4">
+## API
 
-## Latest Message is getting updated 
+All `/api/chat` and `/api/message` routes require authentication. Protected routes must include the JWT returned at login or registration:
 
-<img width="885" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/2268494b-af16-44fc-b492-97a07dba1acd">
+```http
+Authorization: Bearer <token>
+```
 
-## All chats for a specific chat Id updated 
+### Users
 
-<img width="895" alt="image" src="https://github.com/shalini47ch/chit-chat/assets/60210475/25d34a46-269e-4a06-b1a1-ecd851371564">
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/user` | Public | Register a user |
+| `POST` | `/api/user/login` | Public | Log in and receive a JWT |
+| `GET` | `/api/user?search=<query>` | Protected | Search for users, excluding the authenticated user |
 
+Registration body:
 
+```json
+{
+  "name": "Example User",
+  "email": "user@example.com",
+  "password": "strong-password",
+  "pic": "https://example.com/avatar.jpg"
+}
+```
 
+The `pic` field is optional; the user model provides a default avatar.
 
+### Chats
 
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/chat` | Protected | Find or create a one-to-one chat |
+| `GET` | `/api/chat` | Protected | Fetch chats for the authenticated user |
+| `POST` | `/api/chat/group` | Protected | Create a group chat |
+| `PUT` | `/api/chat/rename` | Protected | Rename a group chat; group admin only |
+| `PUT` | `/api/chat/groupadd` | Protected | Add a member; group admin only |
+| `PUT` | `/api/chat/groupremove` | Protected | Remove a member; group admin or member only |
 
+One-to-one chat body:
 
+```json
+{
+  "userId": "<other-user-id>"
+}
+```
 
+Group creation body:
 
+```json
+{
+  "name": "Project Team",
+  "users": "[\"<user-id-1>\",\"<user-id-2>\"]"
+}
+```
 
+`users` is a JSON-encoded array. The authenticated user is automatically added as the group admin.
 
+### Messages
 
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/message` | Protected | Send a message |
+| `GET` | `/api/message/:chatId` | Protected | Get messages for a chat |
 
+Send-message body:
 
+```json
+{
+  "chatId": "<chat-id>",
+  "content": "Hello!"
+}
+```
+
+Only users who belong to the chat can send or retrieve its messages.
+
+## Shared guest account
+
+The login controller can automatically create a shared guest account when these credentials are used:
+
+```text
+Email: guest@example.com
+Password: 123456
+```
+
+This guest account is intended for demonstrations and should not be used for sensitive or private data.
+
+## Real-time events
+
+The Socket.IO server exposes these client events:
+
+| Event | Direction | Purpose |
+| --- | --- | --- |
+| `setup` | Client to server | Join the room identified by the authenticated user's ID |
+| `connected` | Server to client | Confirm a successful setup |
+| `join chat` | Client to server | Join a chat room |
+| `typing` | Client to server | Notify room members that the user is typing |
+| `stop typing` | Client to server | Notify room members that typing has stopped |
+| `new message` | Client to server | Broadcast a message to other chat members |
+| `message recieved` | Server to client | Receive a real-time message |
+
+Socket.IO authentication is not currently enforced by a separate middleware. Applications that expose the API publicly should add and verify event authentication before relying on real-time rooms.
+
+## CORS
+
+CORS accepts:
+
+- Origins listed in `CLIENT_URL`, separated by commas
+- `http://localhost` with any port
+- The configured Chit Chat frontend Vercel domain and matching preview domains
+
+## Deployment
+
+`vercel.json` routes incoming requests to `backend/server.js` as a Vercel Node.js function.
+
+Configure these environment variables in the Vercel project:
+
+- `MONGO_URI`
+- `JWT_TOKEN`
+- `CLIENT_URL`
+
+Redeploy after changing environment variables. For a persistent Socket.IO deployment, use a platform that supports WebSockets or long-lived Node.js servers. Vercel serverless functions are better suited to the REST API than persistent socket connections.
+
+## Error handling
+
+The API returns JSON-style errors through the shared Express error middleware. Typical status codes are:
+
+- `400` — invalid or missing request data
+- `401` — missing or invalid bearer token
+- `403` — authenticated user lacks chat or group permission
+- `404` — resource or route not found
+- `500` — unexpected server error
+
+## Troubleshooting
+
+- **MongoDB connection fails:** verify `MONGO_URI`, database credentials, network access, and IP allowlists.
+- **Requests return 401:** ensure the `Authorization` header uses `Bearer <token>` and that `JWT_TOKEN` matches the server secret.
+- **Frontend requests are blocked:** add its exact origin to `CLIENT_URL`.
+- **Port 5000 is occupied:** set `PORT` to an available port.
+- **Socket.IO does not connect:** confirm the frontend points to the deployed server and that its transport/deployment environment supports WebSockets.
+
+## Contributing
+
+1. Fork the repository.
+2. Create a descriptive feature branch.
+3. Keep changes focused and add or update tests where behavior changes.
+4. Run the application locally before opening a pull request.
+5. Open a pull request against `main` with a clear description and test steps.
+
+## License
+
+The package metadata declares the **ISC** license.
